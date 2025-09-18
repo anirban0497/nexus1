@@ -1,0 +1,321 @@
+{% extends "base.html" %}
+
+{% block title %}Feed - Nexus{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <!-- Sidebar -->
+        <div class="col-lg-3 sidebar p-4">
+            <div class="user-info mb-4">
+                <div class="d-flex align-items-center mb-3">
+                    {% if current_user.profile_picture %}
+                        <img src="{{ url_for('static', filename=current_user.profile_picture) }}" class="profile-avatar-lg me-3" alt="Profile">
+                    {% else %}
+                        <div class="bg-nexus text-white rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 60px; height: 60px;">
+                            <i class="fas fa-user fa-lg"></i>
+                        </div>
+                    {% endif %}
+                    <div>
+                        <h6 class="mb-1 fw-bold">{{ current_user.full_name }}</h6>
+                        <p class="text-muted-nexus mb-0">@{{ current_user.username }}</p>
+                    </div>
+                </div>
+                <div class="row text-center">
+                    <div class="col-4">
+                        <div class="stat-item">
+                            <h6 class="text-nexus fw-bold mb-0">{{ current_user.posts|length }}</h6>
+                            <small class="text-muted-nexus">Posts</small>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="stat-item">
+                            <h6 class="text-nexus fw-bold mb-0">{{ current_user.get_following_count() }}</h6>
+                            <small class="text-muted-nexus">Following</small>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="stat-item">
+                            <h6 class="text-nexus fw-bold mb-0">{{ current_user.get_follower_count() }}</h6>
+                            <small class="text-muted-nexus">Followers</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Quick Actions -->
+            <div class="quick-actions">
+                <h6 class="fw-bold mb-3">Quick Actions</h6>
+                <div class="d-grid gap-2">
+                    <a href="{{ url_for('profile', username=current_user.username) }}" class="btn btn-outline-nexus btn-sm">
+                        <i class="fas fa-user me-2"></i>View Profile
+                    </a>
+                    <a href="{{ url_for('edit_profile') }}" class="btn btn-outline-nexus btn-sm">
+                        <i class="fas fa-cog me-2"></i>Edit Profile
+                    </a>
+                    <a href="{{ url_for('explore') }}" class="btn btn-outline-nexus btn-sm">
+                        <i class="fas fa-compass me-2"></i>Explore
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Main Feed -->
+        <div class="col-lg-6 main-content p-4">
+            <!-- Create Post -->
+            <div class="post-card p-4 mb-4 floating">
+                <h5 class="fw-bold mb-3">✨ What's on your mind?</h5>
+                <form method="POST" action="{{ url_for('create_post') }}" enctype="multipart/form-data">
+                    {{ form.hidden_tag() }}
+                    <div class="mb-3">
+                        {{ form.content(class="form-control", placeholder="Share your thoughts...", rows="3") }}
+                    </div>
+                    <!-- Image Preview Area -->
+                    <div id="imagePreview" class="mb-3 d-none">
+                        <div class="position-relative d-inline-block">
+                            <img id="previewImg" src="" alt="Preview" class="img-fluid rounded" style="max-height: 200px;">
+                            <button type="button" class="btn btn-sm btn-danger position-absolute top-0 end-0 m-1" onclick="removeImage()">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>
+                        <p class="small text-muted mt-2" id="fileName"></p>
+                    </div>
+                    
+                    <div class="d-flex justify-content-between align-items-center btn-group-mobile">
+                        <div class="file-upload">
+                            {{ form.image(class="form-control d-none", id="imageUpload", accept="image/*") }}
+                            <label for="imageUpload" class="btn btn-outline-nexus btn-sm">
+                                <i class="fas fa-image me-2"></i><span id="photoButtonText">Add Photo</span>
+                            </label>
+                        </div>
+                        {{ form.submit(class="btn btn-nexus") }}
+                    </div>
+                </form>
+            </div>
+            
+            <!-- Posts Feed -->
+            {% if posts %}
+                {% for post in posts %}
+                <div class="post-card p-4 mb-4">
+                    <!-- Post Header -->
+                    <div class="d-flex align-items-center mb-3">
+                        {% if post.author.profile_picture %}
+                            <img src="{{ url_for('static', filename=post.author.profile_picture) }}" class="profile-avatar me-3" alt="Profile">
+                        {% else %}
+                            <div class="bg-nexus text-white rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 40px; height: 40px;">
+                                <i class="fas fa-user"></i>
+                            </div>
+                        {% endif %}
+                        <div class="flex-grow-1">
+                            <h6 class="mb-0 fw-bold">
+                                <a href="{{ url_for('profile', username=post.author.username) }}" class="text-decoration-none text-dark">
+                                    {{ post.author.full_name }}
+                                </a>
+                                {% if post.author.is_verified %}
+                                    <i class="fas fa-check-circle text-primary ms-1"></i>
+                                {% endif %}
+                            </h6>
+                            <small class="text-muted-nexus">@{{ post.author.username }} • {{ post.timestamp.strftime('%b %d, %Y at %I:%M %p') }}</small>
+                        </div>
+                    </div>
+                    
+                    <!-- Post Content -->
+                    <div class="post-content mb-3">
+                        <p class="mb-2">{{ post.content }}</p>
+                        {% if post.image_path %}
+                            <img src="{{ url_for('static', filename=post.image_path) }}" class="img-fluid rounded" alt="Post image" style="max-height: 400px; width: 100%; object-fit: cover;">
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Post Actions -->
+                    <div class="post-actions d-flex align-items-center justify-content-between">
+                        <div class="d-flex align-items-center gap-4">
+                            <button class="like-btn {% if post.is_liked_by(current_user) %}liked{% endif %}" 
+                                    onclick="likePost({{ post.id }}, this)">
+                                <i class="fas fa-heart me-1"></i>
+                                <span class="like-count">{{ post.get_like_count() }}</span>
+                            </button>
+                            <button class="comment-btn" onclick="toggleComments({{ post.id }})">
+                                <i class="fas fa-comment me-1"></i>
+                                <span>{{ post.get_comment_count() }}</span>
+                            </button>
+                            <button class="comment-btn" onclick="openShareModal({{ post.id }}, '{{ post.author.username }}')">
+                                <i class="fas fa-share me-1"></i>
+                                Share
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Comments Section -->
+                    <div class="comments-section mt-3 d-none" id="comments-{{ post.id }}">
+                        <hr>
+                        <!-- Add Comment -->
+                        <form method="POST" action="{{ url_for('add_comment', post_id=post.id) }}" class="mb-3">
+                            <div class="d-flex gap-2">
+                                <input type="text" name="content" class="form-control" placeholder="Write a comment..." required>
+                                <button type="submit" class="btn btn-nexus btn-sm">Post</button>
+                            </div>
+                        </form>
+                        
+                        <!-- Comments List -->
+                        {% for comment in post.comments %}
+                        <div class="comment mb-2">
+                            <div class="d-flex align-items-start">
+                                {% if comment.author.profile_picture %}
+                                    <img src="{{ url_for('static', filename=comment.author.profile_picture) }}" class="profile-avatar me-2" alt="Profile" style="width: 30px; height: 30px;">
+                                {% else %}
+                                    <div class="bg-nexus text-white rounded-circle d-flex align-items-center justify-content-center me-2" style="width: 30px; height: 30px; font-size: 0.8rem;">
+                                        <i class="fas fa-user"></i>
+                                    </div>
+                                {% endif %}
+                                <div class="flex-grow-1">
+                                    <div class="bg-light rounded p-2">
+                                        <h6 class="mb-1 fw-bold" style="font-size: 0.9rem;">{{ comment.author.full_name }}</h6>
+                                        <p class="mb-0" style="font-size: 0.9rem;">{{ comment.content }}</p>
+                                    </div>
+                                    <small class="text-muted-nexus">{{ comment.timestamp.strftime('%b %d at %I:%M %p') }}</small>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="text-center py-5">
+                    <i class="fas fa-users fa-3x text-muted-nexus mb-3"></i>
+                    <h5 class="text-muted-nexus">No posts yet</h5>
+                    <p class="text-muted-nexus">Follow some users or create your first post to get started!</p>
+                    <a href="{{ url_for('explore') }}" class="btn btn-nexus">
+                        <i class="fas fa-compass me-2"></i>Explore Nexus
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+        
+        <!-- Right Sidebar -->
+        <div class="col-lg-3 sidebar p-4">
+            <div class="card-nexus p-3 mb-4">
+                <h6 class="fw-bold mb-3">🔥 Trending Topics</h6>
+                <div class="trending-item mb-3 p-3 rounded" style="background: rgba(255, 255, 255, 0.8); border: 1px solid rgba(255, 255, 255, 0.3);">
+                    <h6 class="mb-1 fw-bold" style="color: #2d3748;">#NexusConnect</h6>
+                    <small class="text-muted-nexus">2.5K posts</small>
+                </div>
+                <div class="trending-item mb-3 p-3 rounded" style="background: rgba(255, 255, 255, 0.8); border: 1px solid rgba(255, 255, 255, 0.3);">
+                    <h6 class="mb-1 fw-bold" style="color: #2d3748;">#TechTalk</h6>
+                    <small class="text-muted-nexus">1.8K posts</small>
+                </div>
+                <div class="trending-item mb-3 p-3 rounded" style="background: rgba(255, 255, 255, 0.8); border: 1px solid rgba(255, 255, 255, 0.3);">
+                    <h6 class="mb-1 fw-bold" style="color: #2d3748;">#Photography</h6>
+                    <small class="text-muted-nexus">1.2K posts</small>
+                </div>
+            </div>
+            
+            <div class="card-nexus p-3 mt-4">
+                <h6 class="fw-bold mb-3">👥 Suggested for you</h6>
+                {% if suggested_users %}
+                    {% for user in suggested_users %}
+                        <div class="suggestion-item d-flex align-items-center mb-3 p-2 rounded hover-card" style="cursor: pointer;" onclick="window.location.href='{{ url_for('profile', username=user.username) }}'">
+                            {% if user.profile_picture %}
+                                <img src="{{ url_for('static', filename=user.profile_picture) }}" class="profile-avatar me-3" alt="Profile">
+                            {% else %}
+                                <div class="bg-nexus text-white rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 40px; height: 40px;">
+                                    <i class="fas fa-user"></i>
+                                </div>
+                            {% endif %}
+                            <div class="flex-grow-1">
+                                <h6 class="mb-0" style="color: #2d3748; font-weight: 600;">{{ user.full_name }}</h6>
+                                <small class="text-muted-nexus">@{{ user.username }}</small>
+                                <div class="small text-muted-nexus">
+                                    Joined {{ user.joined_date.strftime('%b %Y') }}
+                                </div>
+                            </div>
+                            <div class="d-flex flex-column gap-1">
+                                {% if current_user.has_sent_friend_request(user) %}
+                                    <button class="btn btn-warning btn-sm disabled" onclick="event.stopPropagation()">
+                                        <i class="fas fa-clock me-1"></i>Sent
+                                    </button>
+                                {% elif current_user.has_received_friend_request(user) %}
+                                    <button class="btn btn-success btn-sm" onclick="event.stopPropagation(); window.location.href='{{ url_for('accept_friend_request', username=user.username) }}'">
+                                        <i class="fas fa-check me-1"></i>Accept
+                                    </button>
+                                {% else %}
+                                    <button class="btn btn-nexus btn-sm" onclick="event.stopPropagation(); window.location.href='{{ url_for('send_friend_request', username=user.username) }}'">
+                                        <i class="fas fa-user-plus me-1"></i>Add
+                                    </button>
+                                {% endif %}
+                                
+                                {% if current_user.is_following(user) %}
+                                    <button class="btn btn-outline-danger btn-sm" onclick="event.stopPropagation(); window.location.href='{{ url_for('unfollow', username=user.username) }}'">
+                                        <i class="fas fa-user-minus me-1"></i>Unfollow
+                                    </button>
+                                {% else %}
+                                    <button class="btn btn-outline-nexus btn-sm" onclick="event.stopPropagation(); window.location.href='{{ url_for('follow', username=user.username) }}'">
+                                        <i class="fas fa-user-plus me-1"></i>Follow
+                                    </button>
+                                {% endif %}
+                            </div>
+                        </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="text-center py-3">
+                        <i class="fas fa-users fa-2x text-muted-nexus mb-2"></i>
+                        <p class="text-muted-nexus mb-0">No suggestions available</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function likePost(postId, button) {
+    fetch(`/like_post/${postId}`)
+        .then(response => response.json())
+        .then(data => {
+            const likeCount = button.querySelector('.like-count');
+            likeCount.textContent = data.likes;
+            
+            if (data.liked) {
+                button.classList.add('liked');
+            } else {
+                button.classList.remove('liked');
+            }
+        })
+        .catch(error => console.error('Error:', error));
+}
+
+function toggleComments(postId) {
+    const commentsSection = document.getElementById(`comments-${postId}`);
+    commentsSection.classList.toggle('d-none');
+}
+
+// Preview uploaded image
+document.getElementById('imageUpload').addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    if (file) {
+        const reader = new FileReader();
+        reader.onload = function(event) {
+            // Show preview
+            document.getElementById('previewImg').src = event.target.result;
+            document.getElementById('imagePreview').classList.remove('d-none');
+            document.getElementById('fileName').textContent = file.name;
+            document.getElementById('photoButtonText').textContent = 'Change Photo';
+        };
+        reader.readAsDataURL(file);
+    }
+});
+
+// Remove image function
+function removeImage() {
+    document.getElementById('imageUpload').value = '';
+    document.getElementById('imagePreview').classList.add('d-none');
+    document.getElementById('photoButtonText').textContent = 'Add Photo';
+}
+
+</script>
+{% endblock %}

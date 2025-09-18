@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+
+{% block title %}
+    {% if is_login %}Sign In - Nexus{% else %}Join Nexus{% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="min-vh-100 d-flex align-items-center">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-6 col-lg-5">
+                <div class="card-nexus p-5">
+                    <div class="text-center mb-4">
+                        <h2 class="fw-bold text-nexus mb-2">
+                            {% if is_login %}
+                                <i class="fas fa-sign-in-alt me-2"></i>Welcome Back
+                            {% else %}
+                                <i class="fas fa-user-plus me-2"></i>Join Nexus
+                            {% endif %}
+                        </h2>
+                        <p class="text-muted-nexus">
+                            {% if is_login %}
+                                Sign in to continue your journey
+                            {% else %}
+                                Create your account and start connecting
+                            {% endif %}
+                        </p>
+                    </div>
+
+                    <form method="POST">
+                        {{ form.hidden_tag() }}
+                        
+                        {% if not is_login %}
+                        <div class="mb-3">
+                            {{ form.full_name.label(class="form-label fw-medium") }}
+                            {{ form.full_name(class="form-control form-control-lg") }}
+                            {% if form.full_name.errors %}
+                                <div class="text-danger small mt-1">
+                                    {% for error in form.full_name.errors %}{{ error }}{% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                        {% endif %}
+
+                        <div class="mb-3">
+                            {{ form.username.label(class="form-label fw-medium") }}
+                            {{ form.username(class="form-control form-control-lg") }}
+                            {% if form.username.errors %}
+                                <div class="text-danger small mt-1">
+                                    {% for error in form.username.errors %}{{ error }}{% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        {% if not is_login %}
+                        <div class="mb-3">
+                            {{ form.email.label(class="form-label fw-medium") }}
+                            {{ form.email(class="form-control form-control-lg") }}
+                            {% if form.email.errors %}
+                                <div class="text-danger small mt-1">
+                                    {% for error in form.email.errors %}{{ error }}{% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                        {% endif %}
+
+                        <div class="mb-3">
+                            {{ form.password.label(class="form-label fw-medium") }}
+                            {{ form.password(class="form-control form-control-lg") }}
+                            {% if form.password.errors %}
+                                <div class="text-danger small mt-1">
+                                    {% for error in form.password.errors %}{{ error }}{% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        {% if not is_login %}
+                        <div class="mb-4">
+                            {{ form.password2.label(class="form-label fw-medium") }}
+                            {{ form.password2(class="form-control form-control-lg") }}
+                            {% if form.password2.errors %}
+                                <div class="text-danger small mt-1">
+                                    {% for error in form.password2.errors %}{{ error }}{% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                        {% endif %}
+
+                        {% if is_login %}
+                        <div class="d-flex justify-content-between mb-3">
+                            <a href="{{ url_for('username_recovery') }}" class="text-primary text-decoration-none small fw-medium">Forgot Username?</a>
+                            <a href="{{ url_for('forgot_password') }}" class="text-primary text-decoration-none small fw-medium">Forgot Password?</a>
+                        </div>
+                        {% endif %}
+
+                        <div class="d-grid mb-4">
+                            {{ form.submit(class="btn btn-nexus btn-lg") }}
+                        </div>
+                    </form>
+
+                    <div class="text-center">
+                        {% if is_login %}
+                            <p class="text-muted-nexus mb-0">
+                                Don't have an account? 
+                                <a href="{{ url_for('register') }}" class="text-nexus text-decoration-none fw-medium">Sign up</a>
+                            </p>
+                        {% else %}
+                            <p class="text-muted-nexus mb-0">
+                                Already have an account? 
+                                <a href="{{ url_for('login') }}" class="text-nexus text-decoration-none fw-medium">Sign in</a>
+                            </p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .form-control-lg:focus {
+        border-color: var(--nexus-primary);
+        box-shadow: 0 0 0 0.2rem rgba(99, 102, 241, 0.25);
+    }
+    
+    .card-nexus {
+        animation: slideUp 0.6s ease-out;
+    }
+    
+    @keyframes slideUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+</style>
+{% endblock %}

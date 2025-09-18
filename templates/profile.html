@@ -1,0 +1,261 @@
+{% extends "base.html" %}
+
+{% block title %}{{ user.full_name }} (@{{ user.username }}) - Nexus{% endblock %}
+
+{% block content %}
+<div class="container">
+    <!-- Profile Header -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card-nexus mb-4">
+                <!-- Cover Photo -->
+                <div class="cover-photo position-relative" style="height: 200px; background: linear-gradient(135deg, var(--nexus-primary), var(--nexus-secondary)); border-radius: 1rem 1rem 0 0;">
+                    {% if user.cover_photo %}
+                        <img src="{{ url_for('static', filename=user.cover_photo) }}" class="w-100 h-100" style="object-fit: cover; border-radius: 1rem 1rem 0 0;" alt="Cover">
+                    {% endif %}
+                </div>
+                
+                <!-- Profile Info -->
+                <div class="p-4">
+                    <div class="row align-items-end">
+                        <div class="col-md-8">
+                            <div class="d-flex align-items-end mb-3">
+                                <!-- Profile Picture -->
+                                <div class="profile-picture-container" style="margin-top: -60px;">
+                                    {% if user.profile_picture %}
+                                        <img src="{{ url_for('static', filename=user.profile_picture) }}" class="profile-avatar-lg border border-4 border-white" alt="Profile">
+                                    {% else %}
+                                        <div class="bg-nexus text-white rounded-circle d-flex align-items-center justify-content-center border border-4 border-white" style="width: 120px; height: 120px; font-size: 2rem;">
+                                            <i class="fas fa-user"></i>
+                                        </div>
+                                    {% endif %}
+                                </div>
+                                
+                                <!-- User Info -->
+                                <div class="ms-4">
+                                    <h2 class="fw-bold mb-1">
+                                        {{ user.full_name }}
+                                        {% if user.is_verified %}
+                                            <i class="fas fa-check-circle text-primary ms-2"></i>
+                                        {% endif %}
+                                    </h2>
+                                    <p class="text-muted-nexus mb-2">@{{ user.username }}</p>
+                                    {% if user.bio %}
+                                        <p class="mb-2">{{ user.bio }}</p>
+                                    {% endif %}
+                                    
+                                    <!-- User Details -->
+                                    <div class="d-flex flex-wrap gap-3 text-muted-nexus">
+                                        {% if user.location %}
+                                            <span><i class="fas fa-map-marker-alt me-1"></i>{{ user.location }}</span>
+                                        {% endif %}
+                                        {% if user.website %}
+                                            <span><i class="fas fa-link me-1"></i><a href="{{ user.website }}" target="_blank" class="text-nexus text-decoration-none">{{ user.website }}</a></span>
+                                        {% endif %}
+                                        <span><i class="fas fa-calendar-alt me-1"></i>Joined {{ user.joined_date.strftime('%B %Y') }}</span>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Stats -->
+                            <div class="d-flex gap-4">
+                                <div>
+                                    <span class="fw-bold text-nexus">{{ user.posts|length }}</span>
+                                    <span class="text-muted-nexus">Posts</span>
+                                </div>
+                                <div>
+                                    <span class="fw-bold text-nexus">{{ user.get_following_count() }}</span>
+                                    <span class="text-muted-nexus">Following</span>
+                                </div>
+                                <div>
+                                    <span class="fw-bold text-nexus">{{ user.get_follower_count() }}</span>
+                                    <span class="text-muted-nexus">Followers</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Action Buttons -->
+                        <div class="col-md-4 text-end">
+                            {% if current_user == user %}
+                                <a href="{{ url_for('edit_profile') }}" class="btn btn-outline-nexus">
+                                    <i class="fas fa-edit me-2"></i>Edit Profile
+                                </a>
+                            {% else %}
+                                <div class="d-flex gap-2 justify-content-end btn-group-mobile">
+                                    {% if current_user.is_friend(user) %}
+                                        <span class="btn btn-success disabled">
+                                            <i class="fas fa-user-friends me-2"></i>Friends
+                                        </span>
+                                        <a href="{{ url_for('chat', username=user.username) }}" class="btn btn-outline-nexus">
+                                            <i class="fas fa-comment me-2"></i>Message
+                                        </a>
+                                    {% elif current_user.has_sent_friend_request(user) %}
+                                        <span class="btn btn-warning disabled">
+                                            <i class="fas fa-clock me-2"></i>Request Sent
+                                        </span>
+                                    {% elif current_user.has_received_friend_request(user) %}
+                                        <a href="{{ url_for('accept_friend_request', username=user.username) }}" class="btn btn-success">
+                                            <i class="fas fa-check me-2"></i>Accept Request
+                                        </a>
+                                        <a href="{{ url_for('decline_friend_request', username=user.username) }}" class="btn btn-outline-danger">
+                                            <i class="fas fa-times me-2"></i>Decline
+                                        </a>
+                                    {% else %}
+                                        <a href="{{ url_for('send_friend_request', username=user.username) }}" class="btn btn-nexus">
+                                            <i class="fas fa-user-plus me-2"></i>Add Friend
+                                        </a>
+                                    {% endif %}
+                                    
+                                    {% if not current_user.is_friend(user) %}
+                                        {% if current_user.is_following(user) %}
+                                            <a href="{{ url_for('unfollow', username=user.username) }}" class="btn btn-outline-danger">
+                                                <i class="fas fa-user-minus me-2"></i>Unfollow
+                                            </a>
+                                        {% else %}
+                                            <a href="{{ url_for('follow', username=user.username) }}" class="btn btn-outline-nexus">
+                                                <i class="fas fa-user-plus me-2"></i>Follow
+                                            </a>
+                                        {% endif %}
+                                    {% endif %}
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Posts Section -->
+    <div class="row">
+        <div class="col-12">
+            <h4 class="fw-bold mb-4">Posts</h4>
+            
+            {% if posts %}
+                {% for post in posts %}
+                <div class="post-card p-4 mb-4">
+                    <!-- Post Header -->
+                    <div class="d-flex align-items-center mb-3">
+                        {% if post.author.profile_picture %}
+                            <img src="{{ url_for('static', filename=post.author.profile_picture) }}" class="profile-avatar me-3" alt="Profile">
+                        {% else %}
+                            <div class="bg-nexus text-white rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 40px; height: 40px;">
+                                <i class="fas fa-user"></i>
+                            </div>
+                        {% endif %}
+                        <div class="flex-grow-1">
+                            <h6 class="mb-0 fw-bold">
+                                {{ post.author.full_name }}
+                                {% if post.author.is_verified %}
+                                    <i class="fas fa-check-circle text-primary ms-1"></i>
+                                {% endif %}
+                            </h6>
+                            <small class="text-muted-nexus">@{{ post.author.username }} • {{ post.timestamp.strftime('%b %d, %Y at %I:%M %p') }}</small>
+                        </div>
+                    </div>
+                    
+                    <!-- Post Content -->
+                    <div class="post-content mb-3">
+                        <p class="mb-2">{{ post.content }}</p>
+                        {% if post.image_path %}
+                            <img src="{{ url_for('static', filename=post.image_path) }}" class="img-fluid rounded" alt="Post image" style="max-height: 400px; width: 100%; object-fit: cover;">
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Post Actions -->
+                    <div class="post-actions d-flex align-items-center justify-content-between">
+                        <div class="d-flex align-items-center gap-4">
+                            <button class="like-btn {% if post.is_liked_by(current_user) %}liked{% endif %}" 
+                                    onclick="likePost({{ post.id }}, this)">
+                                <i class="fas fa-heart me-1"></i>
+                                <span class="like-count">{{ post.get_like_count() }}</span>
+                            </button>
+                            <button class="comment-btn" onclick="toggleComments({{ post.id }})">
+                                <i class="fas fa-comment me-1"></i>
+                                <span>{{ post.get_comment_count() }}</span>
+                            </button>
+                            <button class="comment-btn" onclick="openShareModal({{ post.id }}, '{{ post.author.username }}')">
+                                <i class="fas fa-share me-1"></i>
+                                Share
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Comments Section -->
+                    <div class="comments-section mt-3 d-none" id="comments-{{ post.id }}">
+                        <hr>
+                        <!-- Add Comment -->
+                        <form method="POST" action="{{ url_for('add_comment', post_id=post.id) }}" class="mb-3">
+                            <div class="d-flex gap-2">
+                                <input type="text" name="content" class="form-control" placeholder="Write a comment..." required>
+                                <button type="submit" class="btn btn-nexus btn-sm">Post</button>
+                            </div>
+                        </form>
+                        
+                        <!-- Comments List -->
+                        {% for comment in post.comments %}
+                        <div class="comment mb-2">
+                            <div class="d-flex align-items-start">
+                                {% if comment.author.profile_picture %}
+                                    <img src="{{ url_for('static', filename=comment.author.profile_picture) }}" class="profile-avatar me-2" alt="Profile" style="width: 30px; height: 30px;">
+                                {% else %}
+                                    <div class="bg-nexus text-white rounded-circle d-flex align-items-center justify-content-center me-2" style="width: 30px; height: 30px; font-size: 0.8rem;">
+                                        <i class="fas fa-user"></i>
+                                    </div>
+                                {% endif %}
+                                <div class="flex-grow-1">
+                                    <div class="bg-light rounded p-2">
+                                        <h6 class="mb-1 fw-bold" style="font-size: 0.9rem;">{{ comment.author.full_name }}</h6>
+                                        <p class="mb-0" style="font-size: 0.9rem;">{{ comment.content }}</p>
+                                    </div>
+                                    <small class="text-muted-nexus">{{ comment.timestamp.strftime('%b %d at %I:%M %p') }}</small>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="text-center py-5">
+                    <i class="fas fa-file-alt fa-3x text-muted-nexus mb-3"></i>
+                    <h5 class="text-muted-nexus">No posts yet</h5>
+                    {% if current_user == user %}
+                        <p class="text-muted-nexus">Share your first post to get started!</p>
+                        <a href="{{ url_for('feed') }}" class="btn btn-nexus">
+                            <i class="fas fa-plus me-2"></i>Create Post
+                        </a>
+                    {% else %}
+                        <p class="text-muted-nexus">{{ user.full_name }} hasn't posted anything yet.</p>
+                    {% endif %}
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function likePost(postId, button) {
+    fetch(`/like_post/${postId}`)
+        .then(response => response.json())
+        .then(data => {
+            const likeCount = button.querySelector('.like-count');
+            likeCount.textContent = data.likes;
+            
+            if (data.liked) {
+                button.classList.add('liked');
+            } else {
+                button.classList.remove('liked');
+            }
+        })
+        .catch(error => console.error('Error:', error));
+}
+
+function toggleComments(postId) {
+    const commentsSection = document.getElementById(`comments-${postId}`);
+    commentsSection.classList.toggle('d-none');
+}
+</script>
+{% endblock %}

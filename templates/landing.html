@@ -1,0 +1,184 @@
+{% extends "base.html" %}
+
+{% block title %}Nexus - Connect Beyond Boundaries{% endblock %}
+
+{% block content %}
+<div class="min-vh-100 d-flex align-items-center">
+    <div class="container">
+        <div class="row align-items-center">
+            <!-- Hero Content -->
+            <div class="col-lg-6">
+                <div class="hero-content">
+                    <h1 class="display-4 fw-bold mb-4">
+                        Connect Beyond 
+                        <span class="text-nexus">Boundaries</span>
+                    </h1>
+                    <p class="lead text-muted-nexus mb-4">
+                        Join Nexus, the next-generation social platform where meaningful connections flourish. 
+                        Share your world, discover new perspectives, and build lasting relationships.
+                    </p>
+                    <div class="d-flex gap-3 mb-5">
+                        <a href="{{ url_for('register') }}" class="btn btn-nexus btn-lg">
+                            <i class="fas fa-rocket me-2"></i>Get Started
+                        </a>
+                        <a href="{{ url_for('login') }}" class="btn btn-outline-nexus btn-lg">
+                            <i class="fas fa-sign-in-alt me-2"></i>Sign In
+                        </a>
+                    </div>
+                    
+                    <!-- Features -->
+                    <div class="row g-4">
+                        <div class="col-md-6">
+                            <div class="d-flex align-items-center">
+                                <div class="feature-icon bg-nexus text-white rounded-circle p-3 me-3">
+                                    <i class="fas fa-users"></i>
+                                </div>
+                                <div>
+                                    <h6 class="mb-1">Connect Globally</h6>
+                                    <small class="text-muted-nexus">Meet people from around the world</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="d-flex align-items-center">
+                                <div class="feature-icon bg-nexus text-white rounded-circle p-3 me-3">
+                                    <i class="fas fa-share-alt"></i>
+                                </div>
+                                <div>
+                                    <h6 class="mb-1">Share Stories</h6>
+                                    <small class="text-muted-nexus">Express yourself authentically</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="d-flex align-items-center">
+                                <div class="feature-icon bg-nexus text-white rounded-circle p-3 me-3">
+                                    <i class="fas fa-shield-alt"></i>
+                                </div>
+                                <div>
+                                    <h6 class="mb-1">Privacy First</h6>
+                                    <small class="text-muted-nexus">Your data, your control</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="d-flex align-items-center">
+                                <div class="feature-icon bg-nexus text-white rounded-circle p-3 me-3">
+                                    <i class="fas fa-mobile-alt"></i>
+                                </div>
+                                <div>
+                                    <h6 class="mb-1">Mobile Ready</h6>
+                                    <small class="text-muted-nexus">Seamless across all devices</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Hero Visual -->
+            <div class="col-lg-6">
+                <div class="hero-visual text-center">
+                    <div class="position-relative">
+                        <!-- Main Circle -->
+                        <div class="hero-circle bg-nexus mx-auto mb-4" style="width: 300px; height: 300px; border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+                            <i class="fas fa-network-wired text-white" style="font-size: 4rem;"></i>
+                        </div>
+                        
+                        <!-- Floating Elements -->
+                        <div class="floating-element" style="position: absolute; top: 20px; left: 20px; animation: float 3s ease-in-out infinite;">
+                            <div class="bg-white rounded-circle p-3 shadow">
+                                <i class="fas fa-heart text-danger"></i>
+                            </div>
+                        </div>
+                        <div class="floating-element" style="position: absolute; top: 50px; right: 30px; animation: float 3s ease-in-out infinite 0.5s;">
+                            <div class="bg-white rounded-circle p-3 shadow">
+                                <i class="fas fa-comment text-primary"></i>
+                            </div>
+                        </div>
+                        <div class="floating-element" style="position: absolute; bottom: 80px; left: 30px; animation: float 3s ease-in-out infinite 1s;">
+                            <div class="bg-white rounded-circle p-3 shadow">
+                                <i class="fas fa-share text-success"></i>
+                            </div>
+                        </div>
+                        <div class="floating-element" style="position: absolute; bottom: 40px; right: 40px; animation: float 3s ease-in-out infinite 1.5s;">
+                            <div class="bg-white rounded-circle p-3 shadow">
+                                <i class="fas fa-user-plus text-warning"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Stats Section -->
+<section class="py-5 bg-white">
+    <div class="container">
+        <div class="row text-center">
+            <div class="col-md-3 mb-4">
+                <div class="stat-item">
+                    <h3 class="text-nexus fw-bold mb-2">10K+</h3>
+                    <p class="text-muted-nexus mb-0">Active Users</p>
+                </div>
+            </div>
+            <div class="col-md-3 mb-4">
+                <div class="stat-item">
+                    <h3 class="text-nexus fw-bold mb-2">50K+</h3>
+                    <p class="text-muted-nexus mb-0">Posts Shared</p>
+                </div>
+            </div>
+            <div class="col-md-3 mb-4">
+                <div class="stat-item">
+                    <h3 class="text-nexus fw-bold mb-2">100+</h3>
+                    <p class="text-muted-nexus mb-0">Countries</p>
+                </div>
+            </div>
+            <div class="col-md-3 mb-4">
+                <div class="stat-item">
+                    <h3 class="text-nexus fw-bold mb-2">24/7</h3>
+                    <p class="text-muted-nexus mb-0">Support</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    @keyframes float {
+        0%, 100% { transform: translateY(0px); }
+        50% { transform: translateY(-10px); }
+    }
+    
+    .hero-circle {
+        background: linear-gradient(135deg, var(--nexus-primary), var(--nexus-secondary));
+        box-shadow: 0 20px 40px rgba(99, 102, 241, 0.3);
+    }
+    
+    .feature-icon {
+        width: 50px;
+        height: 50px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    
+    .floating-element {
+        z-index: 10;
+    }
+    
+    .stat-item {
+        padding: 2rem 1rem;
+        border-radius: 1rem;
+        transition: all 0.3s ease;
+    }
+    
+    .stat-item:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+    }
+</style>
+{% endblock %}
